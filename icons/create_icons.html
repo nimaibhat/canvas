@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Icon Generator</title>
+</head>
+<body>
+    <canvas id="canvas" width="128" height="128"></canvas>
+    <script>
+        // Generate placeholder icons for the extension
+        function createIcon(size, filename) {
+            const canvas = document.getElementById('canvas');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = size;
+            canvas.height = size;
+
+            // Background
+            ctx.fillStyle = '#2c5aa0';
+            ctx.fillRect(0, 0, size, size);
+
+            // Icon - stylized "C" for Cursor
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `bold ${size * 0.6}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🤖', size / 2, size / 2);
+
+            // Download the icon
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = canvas.toDataURL();
+            link.click();
+        }
+
+        // Create icons in different sizes
+        setTimeout(() => createIcon(16, 'icon16.png'), 100);
+        setTimeout(() => createIcon(32, 'icon32.png'), 200);
+        setTimeout(() => createIcon(48, 'icon48.png'), 300);
+        setTimeout(() => createIcon(128, 'icon128.png'), 400);
+    </script>
+</body>
+</html>
+
+<!--
+Instructions: Open this HTML file in a browser to generate placeholder icons.
+The icons will be downloaded automatically.
+Move the downloaded PNG files to the icons/ directory.
+-->

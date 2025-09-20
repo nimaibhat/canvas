@@ -1,0 +1,21 @@
+/* Additional styles for sidebar content */
+.cursor-sidebar-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100px;
+  color: #8b969e;
+  font-family: "Lato Extended", "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 14px;
+}
+
+.cursor-sidebar-error {
+  background: #ffeaea;
+  color: #c62828;
+  padding: 12px;
+  margin: 16px;
+  border-radius: 3px;
+  border: 1px solid #ffcdd2;
+  font-family: "Lato Extended", "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+}

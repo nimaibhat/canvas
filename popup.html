@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursor for Canvas</title>
+    <style>
+        body {
+            width: 380px;
+            min-height: 420px;
+            margin: 0;
+            padding: 0;
+            font-family: "Lato Extended", "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            background: #ffffff;
+            color: #2d3b45;
+            line-height: 1.4;
+        }
+
+        .header {
+            padding: 24px 24px 20px 24px;
+            border-bottom: 1px solid #c7cdd1;
+        }
+
+        .header h1 {
+            margin: 0 0 4px 0;
+            color: #2d3b45;
+            font-size: 18px;
+            font-weight: 400;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #556572;
+            font-size: 13px;
+            font-weight: 300;
+        }
+
+        .status-card {
+            background: #ffffff;
+            padding: 20px 24px;
+            border-bottom: 1px solid #c7cdd1;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .status-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .status-label {
+            font-weight: 400;
+            color: #2d3b45;
+            font-size: 14px;
+        }
+
+        .status-indicator {
+            padding: 4px 10px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-connected {
+            background: #e8f5e8;
+            color: #2d7d32;
+            border: 1px solid #c8e6c9;
+        }
+
+        .status-disconnected {
+            background: #ffeaea;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 400;
+            color: #2d3b45;
+            font-size: 13px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #c7cdd1;
+            border-radius: 3px;
+            font-size: 14px;
+            box-sizing: border-box;
+            font-family: inherit;
+            transition: border-color 0.15s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #008ee2;
+        }
+
+        .btn {
+            padding: 12px 16px;
+            border: 1px solid #c7cdd1;
+            border-radius: 3px;
+            font-size: 14px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            width: 100%;
+            font-family: inherit;
+            letter-spacing: -0.25px;
+        }
+
+        .btn-primary {
+            background: #008ee2;
+            color: white;
+            border-color: #008ee2;
+        }
+
+        .btn-primary:hover {
+            background: #0081d1;
+            border-color: #0081d1;
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #2d3b45;
+            margin-top: 8px;
+        }
+
+        .btn-secondary:hover {
+            background: #f5f5f5;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .setup-section {
+            background: #ffffff;
+            padding: 20px 24px;
+            border-bottom: 1px solid #c7cdd1;
+        }
+
+        .setup-section:last-child {
+            border-bottom: none;
+        }
+
+        .setup-section h3 {
+            margin: 0 0 16px 0;
+            color: #2d3b45;
+            font-size: 15px;
+            font-weight: 400;
+            letter-spacing: -0.25px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 3px;
+            margin: 16px 24px;
+            font-size: 13px;
+            border: 1px solid transparent;
+        }
+
+        .message-success {
+            background: #e8f5e8;
+            color: #2d7d32;
+            border-color: #c8e6c9;
+        }
+
+        .message-error {
+            background: #ffeaea;
+            color: #c62828;
+            border-color: #ffcdd2;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: #8b969e;
+            margin-top: 6px;
+            line-height: 1.3;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px 24px;
+            color: #8b969e;
+            font-size: 14px;
+        }
+
+        #message-container {
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Cursor for Canvas</h1>
+        <p>AI assistant for Canvas LMS</p>
+    </div>
+
+    <div id="loading" class="loading">
+        Loading...
+    </div>
+
+    <div id="main-content" class="hidden">
+        <div class="status-card">
+            <div class="status-item">
+                <span class="status-label">Canvas LMS</span>
+                <span id="canvas-status" class="status-indicator status-disconnected">Not Connected</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">AI Model</span>
+                <span id="ai-status" class="status-indicator status-disconnected">Not Loaded</span>
+            </div>
+        </div>
+
+        <div id="message-container"></div>
+
+        <div id="setup-canvas" class="setup-section">
+            <h3>Canvas LMS Configuration</h3>
+            <div class="form-group">
+                <label for="canvas-url">Canvas URL</label>
+                <input type="url" id="canvas-url" placeholder="https://yourschool.instructure.com" />
+                <div class="help-text">Enter your Canvas institution URL</div>
+            </div>
+            <div class="form-group">
+                <label for="canvas-token">Access Token</label>
+                <input type="password" id="canvas-token" placeholder="Your Canvas API access token" />
+                <div class="help-text">Generate this in Canvas → Account → Settings → Approved Integrations → New Access Token</div>
+            </div>
+            <button id="save-canvas" class="btn btn-primary">Save Canvas Settings</button>
+        </div>
+
+        <div id="setup-ai" class="setup-section">
+            <h3>AI Assistant Configuration</h3>
+            <p class="help-text">This extension includes a built-in AI assistant that runs locally in your browser. No API keys or external services required!</p>
+            <div id="ai-model-status">
+                <div class="status-item">
+                    <span class="status-label">Assistant Status</span>
+                    <span id="model-status-indicator" class="status-indicator status-disconnected">Not Ready</span>
+                </div>
+            </div>
+            <button id="initialize-ai" class="btn btn-primary">Initialize AI Assistant</button>
+            <div class="help-text" style="margin-top: 8px;">Quick setup - no downloads required. The assistant will be ready in seconds!</div>
+        </div>
+
+        <div id="actions-section" class="setup-section">
+            <h3>Actions</h3>
+            <button id="open-sidebar" class="btn btn-secondary">Open AI Assistant</button>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

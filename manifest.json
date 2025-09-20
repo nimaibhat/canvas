@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "Cursor for Canvas",
+  "version": "1.0.0",
+  "description": "AI assistant Chrome extension that integrates with Canvas LMS",
+
+  "permissions": [
+    "storage",
+    "identity",
+    "scripting",
+    "activeTab",
+    "offscreen"
+  ],
+
+  "host_permissions": [
+    "*://*.instructure.com/*",
+    "https://cdn.jsdelivr.net/*",
+    "https://huggingface.co/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["*://*.instructure.com/*"],
+      "js": ["content.js"],
+      "css": ["sidebar.css"],
+      "run_at": "document_end"
+    }
+  ],
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Cursor for Canvas",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "web_accessible_resources": [
+    {
+      "resources": ["sidebar.html", "sidebar.js", "sidebar.css"],
+      "matches": ["*://*.instructure.com/*"]
+    }
+  ],
+
+  "externally_connectable": {
+    "matches": ["*://*.instructure.com/*"]
+  },
+
+  "oauth2": {
+    "client_id": "YOUR_CANVAS_CLIENT_ID",
+    "scopes": ["url:read"]
+  }
+}

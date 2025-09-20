@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursor for Canvas - AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Lato Extended", "Lato", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+            color: #2d3b45;
+            line-height: 1.4;
+        }
+
+        .sidebar-container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .context-bar {
+            background: #f7f8fa;
+            padding: 12px 16px;
+            border-bottom: 1px solid #c7cdd1;
+            font-size: 12px;
+            color: #556572;
+            font-weight: 400;
+        }
+
+        .context-bar.hidden {
+            display: none;
+        }
+
+        .quick-actions {
+            background: #ffffff;
+            padding: 16px;
+            border-bottom: 1px solid #c7cdd1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .quick-btn {
+            background: #ffffff;
+            border: 1px solid #c7cdd1;
+            padding: 8px 14px;
+            border-radius: 3px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+            font-family: inherit;
+            color: #2d3b45;
+            font-weight: 400;
+        }
+
+        .quick-btn:hover {
+            background: #f7f8fa;
+            border-color: #8b969e;
+        }
+
+        .quick-btn.active {
+            background: #008ee2;
+            color: white;
+            border-color: #008ee2;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 6px;
+            line-height: 1.5;
+            font-size: 14px;
+            word-wrap: break-word;
+        }
+
+        .message.user {
+            background: #008ee2;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .message.assistant {
+            background: #f7f8fa;
+            color: #2d3b45;
+            align-self: flex-start;
+            border: 1px solid #c7cdd1;
+            border-bottom-left-radius: 2px;
+        }
+
+        .message.system {
+            background: #fff8e1;
+            color: #8a6914;
+            align-self: center;
+            border: 1px solid #ffcc02;
+            font-size: 13px;
+            text-align: center;
+            max-width: 100%;
+        }
+
+        .message.error {
+            background: #ffeaea;
+            color: #c62828;
+            align-self: center;
+            border: 1px solid #ffcdd2;
+            max-width: 100%;
+        }
+
+        .message pre {
+            background: #ffffff;
+            padding: 10px;
+            border: 1px solid #c7cdd1;
+            border-radius: 3px;
+            overflow-x: auto;
+            margin: 8px 0;
+            font-size: 13px;
+        }
+
+        .message code {
+            background: #ffffff;
+            padding: 2px 6px;
+            border: 1px solid #c7cdd1;
+            border-radius: 2px;
+            font-size: 13px;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #f7f8fa;
+            border: 1px solid #c7cdd1;
+            border-radius: 6px;
+            border-bottom-left-radius: 2px;
+            align-self: flex-start;
+            max-width: 80%;
+        }
+
+        .typing-indicator.hidden {
+            display: none;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #8b969e;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: 0ms; }
+        .typing-dot:nth-child(2) { animation-delay: 200ms; }
+        .typing-dot:nth-child(3) { animation-delay: 400ms; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-8px); }
+        }
+
+        .input-container {
+            background: #ffffff;
+            border-top: 1px solid #c7cdd1;
+            padding: 16px 20px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            background: #ffffff;
+            border: 1px solid #c7cdd1;
+            border-radius: 3px;
+            overflow: hidden;
+            transition: border-color 0.15s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: #008ee2;
+        }
+
+        .chat-input {
+            flex: 1;
+            border: none;
+            padding: 12px 16px;
+            background: transparent;
+            font-size: 14px;
+            line-height: 1.4;
+            resize: none;
+            max-height: 100px;
+            min-height: 20px;
+            font-family: inherit;
+            color: #2d3b45;
+        }
+
+        .chat-input:focus {
+            outline: none;
+        }
+
+        .chat-input::placeholder {
+            color: #8b969e;
+        }
+
+        .send-btn {
+            background: #008ee2;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            font-size: 14px;
+            font-family: inherit;
+            font-weight: 400;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            background: #0081d1;
+        }
+
+        .send-btn:disabled {
+            background: #c7cdd1;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px 32px;
+            color: #556572;
+        }
+
+        .empty-state h3 {
+            margin-bottom: 12px;
+            color: #2d3b45;
+            font-weight: 400;
+            font-size: 18px;
+            letter-spacing: -0.5px;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+            color: #556572;
+        }
+
+        .example-queries {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .example-query {
+            background: #ffffff;
+            border: 1px solid #c7cdd1;
+            padding: 12px 16px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.15s ease;
+            text-align: left;
+            color: #2d3b45;
+        }
+
+        .example-query:hover {
+            background: #f7f8fa;
+            border-color: #008ee2;
+        }
+
+        .not-configured {
+            padding: 40px 32px;
+            text-align: center;
+            color: #556572;
+        }
+
+        .not-configured h3 {
+            color: #2d3b45;
+            font-weight: 400;
+            font-size: 18px;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .not-configured p {
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .config-btn {
+            background: #008ee2;
+            color: white;
+            border: 1px solid #008ee2;
+            padding: 12px 20px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: inherit;
+            font-weight: 400;
+            transition: all 0.15s ease;
+        }
+
+        .config-btn:hover {
+            background: #0081d1;
+            border-color: #0081d1;
+        }
+
+        .loading-message {
+            text-align: center;
+            padding: 40px 32px;
+            color: #8b969e;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar-container">
+        <div id="context-bar" class="context-bar hidden">
+            <span id="context-text">Loading context...</span>
+        </div>
+
+        <div class="quick-actions">
+            <button class="quick-btn" data-action="assignments">Assignments</button>
+            <button class="quick-btn" data-action="discussions">Discussions</button>
+            <button class="quick-btn" data-action="announcements">Announcements</button>
+            <button class="quick-btn" data-action="quizzes">Quizzes</button>
+            <button class="quick-btn" data-action="grades">Grades</button>
+        </div>
+
+        <div id="not-configured" class="not-configured hidden">
+            <h3>Welcome to Cursor for Canvas</h3>
+            <p>To get started, please configure your Canvas LMS and initialize the AI assistant in the extension settings.</p>
+            <button id="open-settings" class="config-btn">Open Settings</button>
+        </div>
+
+        <div id="loading" class="loading-message">
+            <p>Loading AI assistant...</p>
+        </div>
+
+        <div id="chat-container" class="chat-container hidden">
+            <div class="messages" id="messages">
+                <div class="empty-state" id="empty-state">
+                    <h3>Canvas AI Assistant</h3>
+                    <p>I can help you with assignments, discussions, announcements, and more. Ask me anything about your Canvas courses.</p>
+
+                    <div class="example-queries">
+                        <div class="example-query" data-query="What assignments are due this week?">
+                            What assignments are due this week?
+                        </div>
+                        <div class="example-query" data-query="Summarize recent discussion posts">
+                            Summarize recent discussion posts
+                        </div>
+                        <div class="example-query" data-query="Show me my upcoming quizzes">
+                            Show me my upcoming quizzes
+                        </div>
+                        <div class="example-query" data-query="What are the latest announcements?">
+                            What are the latest announcements?
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="typing-indicator hidden" id="typing-indicator">
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+                <span>AI is thinking...</span>
+            </div>
+
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <textarea
+                        id="chat-input"
+                        class="chat-input"
+                        placeholder="Ask me anything about your Canvas courses..."
+                        rows="1"
+                    ></textarea>
+                    <button id="send-btn" class="send-btn">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="sidebar.js"></script>
+</body>
+</html>
